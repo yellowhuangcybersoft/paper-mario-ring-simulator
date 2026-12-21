@@ -42,7 +42,9 @@ h1{font-size:clamp(20px,3vw,28px);line-height:1.1;margin:0;font-weight:900;lette
 .seg{display:inline-flex;background:rgba(0,0,0,.2);border-radius:999px;padding:3px;flex:none}
 .seg button{border:0;background:none;color:#fff;min-height:40px;padding:0 14px;border-radius:999px;font-weight:700}
 .seg button[aria-pressed=true]{background:#fff;color:#b8290e}
-.hbtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.2);color:#fff;font-size:20px;font-weight:900}
+.hbtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.2);color:#fff;font-size:20px;font-weight:900;display:inline-grid;place-items:center;padding:0}
+.hbtn svg{width:22px;height:22px}
+.dlgc .fr{margin-top:12px}
 main{--bs:clamp(200px,min(100vw - 72px,100dvh - 420px),560px);min-height:0;width:100%;max-width:1240px;margin:0 auto;padding:10px 12px 12px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto var(--bs) auto minmax(0,1fr);grid-template-areas:"hud" "board" "bar" "panel"}
 .hud{grid-area:hud;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .chip{background:var(--paper);border-radius:999px;padding:4px 12px;font-weight:700;display:inline-flex;align-items:baseline;gap:5px;box-shadow:var(--shadow);min-height:34px;font-size:15px}
@@ -144,6 +146,7 @@ ol.steps li.done{opacity:.5}
 }
 @media(max-height:700px){.pc{padding-block:8px}.pc .small{display:none}ol.hist{margin-top:6px}ol.hist button{min-height:34px;padding:2px 10px}#pHist .opts button,#pHist .btn{min-height:38px}}
 @media(max-width:400px){.seg button{padding:0 10px}.brand svg{display:none}}
+@media(max-width:360px){.hin{gap:6px}.hbtn{width:40px;height:40px}.seg button{padding:0 8px}}
 @media(prefers-reduced-motion:reduce){.tk.pop use{animation:none}#gToks.snap .tk{transition:none}.toast{transition:none}}
 </style>
 </head>
@@ -158,6 +161,7 @@ ol.steps li.done{opacity:.5}
    <button type="button" id="mEdit" aria-pressed="false">配置</button>
    <button type="button" id="mPlay" aria-pressed="true">挑戰</button>
   </div>
+  <button type="button" class="hbtn" id="bShare" aria-label="分享這一題" title="分享這一題"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
   <button type="button" class="hbtn" id="bHelp" aria-label="玩法與規則">?</button>
  </div>
 </header>
@@ -241,7 +245,6 @@ ol.steps li.done{opacity:.5}
    <button type="button" role="tab" data-t="hist" data-m="play">軌跡</button>
    <button type="button" role="tab" data-t="set" data-m="edit">設定</button>
    <button type="button" role="tab" data-t="gen" data-m="edit">出題</button>
-   <button type="button" role="tab" data-t="code" data-m="edit">代碼</button>
    <button type="button" class="go" id="bGo" data-m="edit"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>開始挑戰</button>
   </div>
   <div class="pc" data-m="play">
@@ -281,16 +284,17 @@ ol.steps li.done{opacity:.5}
     <div class="fr"><span class="fl">隨機</span><div class="opts" id="oRn" role="group" aria-label="敵人數量"></div><button type="button" class="btn" id="bRand2">產生</button></div>
     <p class="small">點格子放敵人，按住拖曳可以連續塗；點到同種類的會移除。</p>
    </section>
-   <section class="pane" data-p="code" id="pCode">
-    <h2 class="ph">題目代碼</h2>
-    <div class="fr"><input id="code" type="text" readonly aria-label="目前的題目代碼"><button type="button" class="btn" id="bCopy">複製</button></div>
-    <div class="fr"><input id="codeIn" type="text" placeholder="貼上題目代碼" autocomplete="off" aria-label="貼上題目代碼"><button type="button" class="btn" id="bLoad">載入</button></div>
-    <p class="small">代碼包含盤面、步數上限和計時；網址也會帶著目前的題目。</p>
-   </section>
   </div>
  </aside>
 </main>
 
+<div class="dlg" id="shareDlg" hidden>
+ <div class="dlgc" role="dialog" aria-modal="true" aria-labelledby="shareT">
+  <div class="hrow"><h2 id="shareT">分享這一題</h2><button type="button" class="btn sm" id="shareX" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p class="small">沒辦法自動複製，請複製下面的連結傳給朋友，打開就能挑戰這一題。</p>
+  <div class="fr"><input id="shareUrl" type="text" readonly aria-label="題目連結"><button type="button" class="btn" id="shareCopy">複製</button></div>
+ </div>
+</div>
 <div class="dlg" id="help" hidden>
  <div class="dlgc" role="dialog" aria-modal="true" aria-labelledby="helpT">
   <div class="hrow"><h2 id="helpT">玩法與規則</h2><button type="button" class="btn sm" id="helpX" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -302,6 +306,7 @@ ol.steps li.done{opacity:.5}
    <li><b>提示</b>只告訴你下一步，盤面上會用虛線箭頭標出來，「操作」分頁可以直接套用。</li>
    <li><b>解答</b>會從起點自動播放最少步數的解法，每一步都記在「軌跡」分頁。</li>
    <li><b>軌跡</b>分頁可以切換顯示上一步或全部的移動路徑，點步驟可跳回那個狀態，也能用復原、重做一步一步看。</li>
+   <li><b>分享</b>：按右上角的分享鈕，會分享這一題的起始盤面、步數上限和計時，朋友打開連結就能從頭挑戰。</li>
   </ul>
   <h3>規則</h3>
   <ul>
@@ -806,7 +811,6 @@ function changed() {
   }
   wasSolved = ok;
   drawOverlays(); updateHUD(); renderHist(); renderCtl();
-  $('#code').value = encode();
   const note = S.src || '自訂盤面';
   $('#srcNote').textContent = note; $('#srcNote').title = note;
   save();
@@ -1180,6 +1184,42 @@ const closeHelp = () => { help.hidden = true; $('#bHelp').focus(); };
 on('#bHelp', openHelp);
 on('#helpX', closeHelp);
 help.addEventListener('click', e => { if (e.target === help) closeHelp(); });
+const SITE = 'https://yellowhuangcybersoft.github.io/paper-mario-ring-simulator/';
+const shareLink = () => (/\.github\.io$/.test(location.hostname) ? location.origin + location.pathname : SITE) + '#' + encode();
+async function copyText(v) {
+  try { await navigator.clipboard.writeText(v); return true; } catch (e) {}
+  try {
+    const t = document.createElement('textarea');
+    t.value = v; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(t); t.select();
+    const ok = document.execCommand('copy');
+    t.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+const shareDlg = $('#shareDlg');
+const openShare = url => { const i = $('#shareUrl'); i.value = url; shareDlg.hidden = false; i.focus(); i.select(); };
+const closeShare = () => { shareDlg.hidden = true; $('#bShare').focus(); };
+async function share() {
+  const n = S.start.filter(Boolean).length;
+  if (!n) { toast('盤面上還沒有敵人，放好再分享'); return; }
+  const url = shareLink();
+  const text = `環陣實驗室挑戰：${S.limit} 步內把 ${n} 隻敵人排齊${S.timer ? `，限時 ${S.timer} 秒` : ''}，你解得出來嗎？`;
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) {
+    try { await navigator.share({ title: '環陣實驗室', text, url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  if (await copyText(url)) toast('已複製題目連結，貼給朋友就能挑戰');
+  else openShare(url);
+}
+on('#bShare', share);
+on('#shareX', closeShare);
+on('#shareCopy', async () => {
+  if (await copyText($('#shareUrl').value)) { closeShare(); toast('已複製題目連結'); }
+  else $('#shareUrl').select();
+});
+shareDlg.addEventListener('click', e => { if (e.target === shareDlg) closeShare(); });
+const sharedToast = () => toast(`收到一題挑戰：${S.limit} 步內排齊看看！`);
 on('#bClear', () => { S.start.fill(0); S.src = '自訂盤面'; startChanged(-1); });
 on('#bRand2', randomPuzzle);
 const selMv = (t, k) => { const r = Math.floor(sel / 12), d = (sel % 12) % 6; return t === 'r' ? { t, i: r, k } : { t, i: d, k }; };
@@ -1200,20 +1240,6 @@ on('#info', e => {
   }
   if (b.id === 'sRaise' && sol && !busy) { S.limit = sol.depth; syncAll(); playSol(sol.solutions[0]); }
 });
-on('#bCopy', async () => {
-  const v = $('#code').value;
-  try { await navigator.clipboard.writeText(v); toast('已複製題目代碼'); }
-  catch (e) { $('#code').select(); toast('無法自動複製，請手動複製'); }
-});
-function loadCode() {
-  const c = decode($('#codeIn').value);
-  if (!c) { toast('代碼格式不對'); return; }
-  loadConfig(c, '匯入的題目');
-  $('#codeIn').value = '';
-  toast('已載入題目');
-}
-on('#bLoad', loadCode);
-$('#codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') loadCode(); });
 $('#preset').addEventListener('change', e => {
   const i = e.target.value;
   if (i === '') return;
@@ -1224,6 +1250,7 @@ $('#preset').addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if (!help.hidden) { if (e.key === 'Escape') closeHelp(); return; }
+  if (!shareDlg.hidden) { if (e.key === 'Escape') closeShare(); return; }
   if (e.target.closest && e.target.closest('input,select,textarea')) return;
   if (S.mode !== 'play') return;
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
@@ -1238,7 +1265,7 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('hashchange', () => {
   const c = decode(location.hash);
-  if (c && location.hash.slice(1) !== encode()) loadConfig(c, '連結中的題目');
+  if (c && location.hash.slice(1) !== encode()) { loadConfig(c, '朋友分享的題目'); setMode('play'); sharedToast(); }
 });
 
 /* ---------- boot ---------- */
@@ -1264,13 +1291,18 @@ function start(data) {
     if (['last', 'all', 'off'].includes(stored.trail)) S.trail = stored.trail;
   }
   const fromHash = decode(location.hash);
+  let shared = false;
   const fromStore = stored && decode(stored.code || `r${stored.limit}t${Math.max(0, TIMERS.indexOf(stored.timer))}-${stored.start}`);
   if (data.start && decode(data.code || '')) {
     const c = decode(data.code);
     Object.assign(S, { start: c.start, limit: c.limit, timer: c.timer, rule: c.rule, src: data.src || '' });
     if (Array.isArray(data.hist)) { S.hist = data.hist.filter(m => m && (m.t === 'r' || m.t === 's')); S.ptr = Math.min(data.ptr | 0, S.hist.length); }
     if (data.trail) S.trail = data.trail;
-  } else if (fromHash) Object.assign(S, fromHash, { src: '連結中的題目' });
+  } else if (fromHash) {
+    const same = !!(stored && stored.code && location.hash.slice(1).trim() === stored.code);
+    Object.assign(S, fromHash, { src: same ? (stored.src || '') : '朋友分享的題目' });
+    shared = !same;
+  }
   else if (fromStore) Object.assign(S, fromStore, { src: stored.src || '' });
   else { const p = PRESETS[1]; Object.assign(S, { start: p[2].split('').map(Number), limit: p[1], src: `範例「${p[0]}」` }); }
   tLeft = S.timer;
@@ -1278,6 +1310,7 @@ function start(data) {
   renderTokens(-1);
   renderSol();
   setMode(data.mode === 'edit' ? 'edit' : 'play');
+  if (shared) sharedToast();
   window.claude?.hot?.snapshot?.(() => ({ start: true, code: encode(), src: S.src, mode: S.mode, hist: S.hist, ptr: S.ptr, trail: S.trail }));
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
